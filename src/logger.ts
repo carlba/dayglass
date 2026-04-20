@@ -1,6 +1,5 @@
 import pino from 'pino';
-
-const isDevelopment = process.env.NODE_ENV !== 'production';
+import { isDevelopment } from './config.js';
 
 const logger = pino(
   isDevelopment
