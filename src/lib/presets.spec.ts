@@ -15,4 +15,24 @@ describe('presets loader', () => {
     expect(loaded).toEqual(sample);
     await fs.unlink(tmp);
   });
+
+  it('throws when loading invalid preset data', async () => {
+    const tmp = path.join(os.tmpdir(), `presets-invalid-${Date.now()}.yml`);
+    const raw = 'evening:\n  internal:\n    brightness: not-a-number\n';
+
+    await fs.writeFile(tmp, raw, 'utf8');
+
+    await expect(loadPresets(tmp)).rejects.toThrow('Invalid presets file');
+    await fs.unlink(tmp);
+  });
+
+  it('throws when loading a preset object with no values', async () => {
+    const tmp = path.join(os.tmpdir(), `presets-empty-object-${Date.now()}.yml`);
+    const raw = 'evening:\n  internal:\n    {}\n';
+
+    await fs.writeFile(tmp, raw, 'utf8');
+
+    await expect(loadPresets(tmp)).rejects.toThrow('Invalid presets file');
+    await fs.unlink(tmp);
+  });
 });

@@ -1,8 +1,8 @@
 import pino from 'pino';
-import { isDevelopment } from './config.js';
+import { config } from './config.js';
 
 const logger = pino(
-  isDevelopment
+  config.isDevelopment
     ? {
         level: 'debug',
         transport: {

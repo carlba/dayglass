@@ -2,15 +2,32 @@ import fs from 'fs/promises';
 import path from 'path';
 import yaml from 'js-yaml';
 import envPaths from 'env-paths';
+import { z } from 'zod';
 import logger from '../logger.js';
 
-export type PresetValue = number | Record<string, number>;
-export type Presets = Record<string, Record<string, PresetValue>>;
+const presetsSchema = z.record(
+  z.string(),
+  z.record(
+    z.string(),
+    z.union([
+      z.coerce.number(),
+      z
+        .object({
+          brightness: z.coerce.number().optional(),
+          contrast: z.coerce.number().optional(),
+        })
+        .refine(value => value.brightness !== undefined || value.contrast !== undefined, {
+          message: 'Preset object must include brightness and/or contrast',
+        }),
+    ])
+  )
+);
+
+export type PresetValue = z.infer<typeof presetsSchema>[string][string];
+export type Presets = z.infer<typeof presetsSchema>;
 
 const paths = envPaths('dayglass');
 const defaultDir = paths.config;
-
-console.log(defaultDir);
 const defaultFile = path.join(defaultDir, 'presets.yml');
 
 async function ensureDir(dir: string) {
@@ -32,7 +49,14 @@ export async function loadPresets(filePath?: string): Promise<Presets> {
     if (!parsed || typeof parsed !== 'object') {
       return {};
     }
-    return parsed as Presets;
+
+    const result = presetsSchema.safeParse(parsed);
+
+    if (!result.success) {
+      throw new Error(`Invalid presets file: ${result.error.message}`);
+    }
+
+    return result.data;
   } catch (err: unknown) {
     if (
       typeof err === 'object' &&
@@ -49,8 +73,14 @@ export async function loadPresets(filePath?: string): Promise<Presets> {
 export async function savePresets(presets: Presets, filePath?: string): Promise<void> {
   const fp = filePath ?? defaultFile;
 
+  const result = presetsSchema.safeParse(presets);
+
+  if (!result.success) {
+    throw new Error(`Invalid presets data: ${result.error.message}`);
+  }
+
   await ensureDir(path.dirname(fp));
-  const dump = yaml.dump(presets);
+  const dump = yaml.dump(result.data);
 
   await fs.writeFile(fp, dump, 'utf8');
 }
