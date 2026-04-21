@@ -22,7 +22,7 @@ npm run format         # Format with Prettier
 ### Clean Code Principles
 
 - **Meaningful names**: Every variable, function, parameter, and class name should clearly express
-  its intent. Never use single-letter variables in any situation.
+  its intent. Never use single-letter variables except in regular for loops where i and k is OK.
 - **Functions do one thing**: Keep functions small and focused on a single responsibility. If a
   function needs a comment to explain what it does, rename it or split it.
 - **Avoid magic numbers/strings**: Extract constants with descriptive names instead of using bare
@@ -34,6 +34,16 @@ npm run format         # Format with Prettier
 - **Comment the "why", not the "what"**: Code should be self-documenting. Reserve comments for
   non-obvious decisions, trade-offs, or workarounds — not descriptions of what the code already
   shows.
+
+## Mandatory Post-Task Checklist
+
+After completing **any** task, coding change, or file modification, you MUST always run these
+commands in order before considering the task done:
+
+1. `npm run lint` — check for linting violations; fix any errors found
+2. `npm run build` — verify the project compiles successfully
+3. `npm run format:check` — all the source is properly formatted
+4. Fix inconsistances between package.json config and project metadata.
 
 ## Other
 
