@@ -2,11 +2,13 @@
 
 macOS display brightness controller (CLI)
 
-This repository provides a small TypeScript CLI to control display brightness on macOS using the Lunar CLI.
+This repository provides a small TypeScript CLI to control display brightness on macOS using the
+Lunar CLI.
 
 Requirements
 
-This CLI requires the Lunar app/CLI. Ensure `lunar` is installed and on your PATH. Visit https://lunar.fyi for installation instructions.
+This CLI requires the Lunar app/CLI. Ensure `lunar` is installed and on your PATH. Visit
+https://lunar.fyi for installation instructions.
 
 Install Node dependencies
 
@@ -55,8 +57,10 @@ evening:
 
 Notes and caveats
 
-- Lunar handles different control backends (CoreDisplay, DDC, Network). DDC/CI support still varies by monitor and cable; some displays may not respond.
-- The `apply-preset` command expects selectors like `internal`, `external:1`, or numeric indices (e.g., `1`).
+- Lunar handles different control backends (CoreDisplay, DDC, Network). DDC/CI support still varies
+  by monitor and cable; some displays may not respond.
+- The `apply-preset` command expects selectors like `internal`, `external:1`, or numeric indices
+  (e.g., `1`).
 
 Development
 

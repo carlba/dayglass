@@ -1,18 +1,18 @@
 {
-  "name": "typescript-template",
-  "description": "A short project description",
+  "name": "dayglass",
+  "description": "macOS display brightness controller CLI",
   "version": "0.0.1",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
   "author": "carlba",
-  "homepage": "https://github.com/carlba/typescript-template",
+  "homepage": "https://github.com/carlba/dayglass",
   "bugs": {
-    "url": "https://github.com/carlba/typescript-template"
+    "url": "https://github.com/carlba/dayglass/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git@github.com:carlba/typescript-template"
+    "url": "git+https://github.com/carlba/dayglass.git"
   },
   "scripts": {
     "build": "tsc",
