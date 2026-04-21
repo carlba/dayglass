@@ -44,8 +44,17 @@ describe('DisplayController.buildPresetFromDisplays', () => {
   });
 
   it('resolves numeric external indexes from external-only displays', async () => {
+    interface DisplayEntry {
+      serial: string;
+      id?: number;
+      name?: string;
+      edidName?: string;
+      brightness?: number;
+      contrast?: number;
+    }
+
     const controller = Object.create(DisplayController.prototype) as DisplayController;
-    const displays = [
+    const displays: DisplayEntry[] = [
       {
         serial: 'builtin-abc',
         edidName: 'Built-in Retina Display',
@@ -68,7 +77,12 @@ describe('DisplayController.buildPresetFromDisplays', () => {
     ];
 
     const getSpy = vi
-      .spyOn(DisplayController.prototype as any, 'getLunarDisplaysJson')
+      .spyOn(
+        DisplayController.prototype as unknown as {
+          getLunarDisplaysJson: () => Promise<DisplayEntry[]>;
+        },
+        'getLunarDisplaysJson'
+      )
       .mockResolvedValue(displays);
     const runSpy = vi.spyOn(exec, 'runCommand').mockResolvedValue('');
 
