@@ -20,8 +20,8 @@ export class DisplayController {
   private findBuiltinDisplay(list: DisplayEntry[]): DisplayEntry | undefined {
     return list.find(
       entry =>
-        (entry.edidName && /built-?in/i.test(entry.edidName)) ||
-        (entry.name && /built-?in/i.test(entry.name)) ||
+        (typeof entry.edidName === 'string' && /built-?in/i.test(entry.edidName)) ||
+        (typeof entry.name === 'string' && /built-?in/i.test(entry.name)) ||
         /built-?in/i.test(entry.serial)
     );
   }
@@ -30,8 +30,8 @@ export class DisplayController {
     const preset: Record<string, Record<string, number>> = {};
     const builtin = displays.find(
       entry =>
-        (entry.edidName && /built-?in/i.test(entry.edidName)) ||
-        (entry.name && /built-?in/i.test(entry.name)) ||
+        (typeof entry.edidName === 'string' && /built-?in/i.test(entry.edidName)) ||
+        (typeof entry.name === 'string' && /built-?in/i.test(entry.name)) ||
         /built-?in/i.test(entry.serial)
     );
 
@@ -61,7 +61,7 @@ export class DisplayController {
         value.contrast = Math.round(display.contrast);
       }
       if (Object.keys(value).length > 0) {
-        preset[`external:${index + 1}`] = value;
+        preset[`external:${String(index + 1)}`] = value;
       }
     });
 
@@ -107,7 +107,7 @@ export class DisplayController {
       const brightness = typeof obj.brightness === 'number' ? obj.brightness : undefined;
       const contrast = typeof obj.contrast === 'number' ? obj.contrast : undefined;
 
-      return { serial, id, name, edidName, brightness, contrast } as DisplayEntry;
+      return { serial, id, name, edidName, brightness, contrast };
     });
   }
 
@@ -129,7 +129,7 @@ export class DisplayController {
       return Math.round(builtin.contrast);
     }
     const out = await runCommand('lunar', ['displays', 'builtin', 'contrast']).catch(() => '');
-    const match = out.match(/contrast\s*:?[\s]*([0-9.]+)/i);
+    const match = /contrast\s*:?\s*([0-9.]+)/i.exec(out);
 
     if (match) {
       return Math.round(Number(match[1]));
@@ -152,7 +152,7 @@ export class DisplayController {
       return Math.round(builtin.brightness);
     }
     const out = await runCommand('lunar', ['displays', 'builtin', 'brightness']).catch(() => '');
-    const match = out.match(/brightness\s*:?\s*([0-9.]+)/i);
+    const match = /brightness\s*:?\s*([0-9.]+)/i.exec(out);
 
     if (match) {
       return Math.round(Number(match[1]));
@@ -160,7 +160,7 @@ export class DisplayController {
     throw new Error('Unable to determine internal brightness via Lunar');
   }
 
-  async setExternalBrightness(indexOrName: number | string, percent: number): Promise<void> {
+  async setExternalBrightness(indexOrName: number | string, percent: number): Promise<string> {
     const clamped = Math.max(0, Math.min(100, Math.round(percent)));
 
     if (typeof indexOrName === 'number') {
@@ -176,15 +176,17 @@ export class DisplayController {
         }
       }
       if (!entry) {
-        throw new Error(`Display not found for index ${indexOrName}`);
+        throw new Error(`Display not found for index ${String(indexOrName)}`);
       }
       await runCommand('lunar', ['displays', entry.serial, 'brightness', String(clamped)]);
-      return;
+      return entry.serial;
     }
-    await runCommand('lunar', ['displays', String(indexOrName), 'brightness', String(clamped)]);
+
+    await runCommand('lunar', ['displays', indexOrName, 'brightness', String(clamped)]);
+    return indexOrName;
   }
 
-  async setExternalContrast(indexOrName: number | string, percent: number): Promise<void> {
+  async setExternalContrast(indexOrName: number | string, percent: number): Promise<string> {
     const clamped = Math.max(0, Math.min(100, Math.round(percent)));
 
     if (typeof indexOrName === 'number') {
@@ -200,12 +202,14 @@ export class DisplayController {
         }
       }
       if (!entry) {
-        throw new Error(`Display not found for index ${indexOrName}`);
+        throw new Error(`Display not found for index ${String(indexOrName)}`);
       }
       await runCommand('lunar', ['displays', entry.serial, 'contrast', String(clamped)]);
-      return;
+      return entry.serial;
     }
-    await runCommand('lunar', ['displays', String(indexOrName), 'contrast', String(clamped)]);
+
+    await runCommand('lunar', ['displays', indexOrName, 'contrast', String(clamped)]);
+    return indexOrName;
   }
 
   async setBrightnessFor(selector: string, percent: number): Promise<void> {

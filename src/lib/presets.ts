@@ -44,7 +44,7 @@ export async function loadPresets(filePath?: string): Promise<Presets> {
 
   try {
     const raw = await fs.readFile(fp, 'utf8');
-    const parsed = yaml.load(raw) as unknown;
+    const parsed = yaml.load(raw);
 
     if (!parsed || typeof parsed !== 'object') {
       return {};
@@ -58,12 +58,7 @@ export async function loadPresets(filePath?: string): Promise<Presets> {
 
     return result.data;
   } catch (err: unknown) {
-    if (
-      typeof err === 'object' &&
-      err !== null &&
-      'code' in err &&
-      (err as { code?: unknown }).code === 'ENOENT'
-    ) {
+    if (typeof err === 'object' && err !== null && 'code' in err && err.code === 'ENOENT') {
       return {};
     }
     throw err;
